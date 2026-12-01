@@ -89,7 +89,7 @@ export default defineConfig({
 			OAUTH_KV: bindings.kv({
 				id: kvId,
 			}),
-			...(r2Enabled ? { MAIL_BUCKET: bindings.r2({ bucket: r2Bucket }) } : {}),
+			...(r2Enabled ? { MAIL_BUCKET: bindings.r2({ name: r2Bucket }) } : {}),
 			...(queuesEnabled ? { JOBS_QUEUE: bindings.queue({ name: queueName }) } : {}),
 			EMAIL: bindings.sendEmail({}),
 			MAILBOX_DO: bindings.durableObject({
