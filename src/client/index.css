@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: #09090b;
+    color: #f4f4f5;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #27272a transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: #27272a;
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: #3f3f46;
+  }
+}
+
+.email-prose {
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: #e4e4e7;
+  word-break: break-word;
+}
+
+.email-prose a {
+  color: #818cf8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.email-prose a:hover {
+  color: #a5b4fc;
+}
+
+.email-prose p {
+  margin-bottom: 0.75rem;
+}
+
+.email-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.email-prose blockquote {
+  border-left: 2px solid #3f3f46;
+  padding-left: 0.75rem;
+  margin: 0.75rem 0;
+  color: #a1a1aa;
+}
+
+.email-prose pre,
+.email-prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
+  background-color: #18181b;
+  border-radius: 0.25rem;
+}
+
+.email-prose pre {
+  padding: 0.75rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.email-prose code {
+  padding: 0.125rem 0.25rem;
+}
+
+.email-prose ul,
+.email-prose ol {
+  padding-left: 1.25rem;
+  margin: 0.5rem 0;
+}
+
+.email-prose ul {
+  list-style-type: disc;
+}
+
+.email-prose ol {
+  list-style-type: decimal;
+}
+
+.email-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.375rem;
+}
+
+.email-prose hr {
+  border-color: #27272a;
+  margin: 1rem 0;
+}
+
+.search-snippet mark {
+  background-color: rgba(99, 102, 241, 0.3);
+  color: #e0e7ff;
+  border-radius: 2px;
+  padding: 0 2px;
+}

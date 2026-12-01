@@ -1,0 +1,21 @@
+# Local development overrides for `cmail` (copy to `.dev.vars` — never commit `.dev.vars`)
+# Loaded automatically by Wrangler / `@cloudflare/vite-plugin` during `pnpm run dev`.
+
+# Bypass Cloudflare Access JWT verification in local development.
+# MUST be "false" in production (`scripts/setup.ts` sets this to "false" in `wrangler.jsonc`).
+DEV_AUTH_BYPASS=true
+
+# Optional: Public URL of your cmail instance (used for OAuth 2.1 metadata & callback URLs).
+# Defaults to http://localhost:5173 in local dev; set to https://mail.<domain> in production.
+# PUBLIC_URL=http://localhost:5173
+
+# Optional: Cloudflare Access team domain (e.g. your-team.cloudflareaccess.com)
+# Required when DEV_AUTH_BYPASS=false.
+# CF_ACCESS_TEAM_DOMAIN=your-team.cloudflareaccess.com
+
+# Optional: Cloudflare Access Application Audience (AUD) tag for your cmail Access app.
+# Required when DEV_AUTH_BYPASS=false.
+# CF_ACCESS_AUD=
+
+# Optional: Cloudflare AI Gateway ID for Workers AI caching, rate limiting, and observability.
+# AI_GATEWAY_ID=cmail-ai
