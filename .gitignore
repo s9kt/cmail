@@ -1,2 +1,9 @@
 .hermes
 *.env
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.DS_Store
+*.local
+coverage/
