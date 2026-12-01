@@ -210,6 +210,50 @@ describe("mailbox REST routes", () => {
     expect(body.unreadCounts.archive).toBe(0);
   });
 
+  it("POST /mailboxes creates a mailbox on PRIMARY_DOMAIN, rejects duplicates, and GET /mailboxes filters unreadCounts by mailboxId", async () => {
+    const app = createApp();
+
+    const createRes = await app.fetch(
+      new Request("http://localhost/api/v1/mailboxes", {
+        method: "POST",
+        headers: { ...humanHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify({ localPart: "support", displayName: "Support Team" }),
+      }),
+      typedEnv,
+    );
+    expect(createRes.status).toBe(201);
+    const created = (await createRes.json()) as {
+      mailbox: { id: string; address: string; display_name: string; is_default: number };
+    };
+    expect(created.mailbox.address).toBe("support@example.com");
+    expect(created.mailbox.display_name).toBe("Support Team");
+    expect(created.mailbox.is_default).toBe(0);
+
+    const dupRes = await app.fetch(
+      new Request("http://localhost/api/v1/mailboxes", {
+        method: "POST",
+        headers: { ...humanHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify({ localPart: "SUPPORT" }),
+      }),
+      typedEnv,
+    );
+    expect(dupRes.status).toBe(409);
+
+    const filteredRes = await app.fetch(
+      new Request(`http://localhost/api/v1/mailboxes?mailboxId=${created.mailbox.id}`, {
+        headers: humanHeaders,
+      }),
+      typedEnv,
+    );
+    expect(filteredRes.status).toBe(200);
+    const filtered = (await filteredRes.json()) as {
+      mailboxes: { id: string; address: string }[];
+      unreadCounts: Record<string, number>;
+    };
+    expect(filtered.mailboxes).toHaveLength(2);
+    expect(filtered.unreadCounts.inbox).toBe(0);
+  });
+
   it("GET /threads lists threads ordered by last_message_at DESC and supports filters", async () => {
     const app = createApp();
 

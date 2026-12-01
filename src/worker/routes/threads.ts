@@ -281,9 +281,32 @@ export async function updateThread(
   return getThreadDetail(db, threadId);
 }
 
+export const createMailboxSchema = z.object({
+  localPart: z
+    .string()
+    .trim()
+    .min(1, "Address is required")
+    .max(64, "Address is too long")
+    .regex(
+      /^[a-zA-Z0-9._-]+$/,
+      "Use only letters, numbers, dots, hyphens, or underscores",
+    ),
+  displayName: z.string().trim().max(120).optional().default(""),
+});
+
 export const threadRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
 threadRoutes.get("/mailboxes", requireScope("mail:read"), rateLimitMiddleware(1), async (c) => {
+  const mailboxId = c.req.query("mailboxId") || undefined;
+
+  const unreadQuery = mailboxId
+    ? c.env.DB.prepare(
+        "SELECT folder, COALESCE(SUM(unread_count), 0) AS unread FROM threads WHERE mailbox_id = ? GROUP BY folder",
+      ).bind(mailboxId)
+    : c.env.DB.prepare(
+        "SELECT folder, COALESCE(SUM(unread_count), 0) AS unread FROM threads GROUP BY folder",
+      );
+
   const [mailboxesRes, approvalsRow, unreadRes] = await Promise.all([
     c.env.DB.prepare(
       "SELECT * FROM mailboxes ORDER BY is_default DESC, created_at ASC",
@@ -291,9 +314,7 @@ threadRoutes.get("/mailboxes", requireScope("mail:read"), rateLimitMiddleware(1)
     c.env.DB.prepare(
       "SELECT COUNT(*) AS count FROM approval_queue WHERE status = 'pending'",
     ).first<{ count: number }>(),
-    c.env.DB.prepare(
-      "SELECT folder, COALESCE(SUM(unread_count), 0) AS unread FROM threads GROUP BY folder",
-    ).all<{ folder: Folder; unread: number }>(),
+    unreadQuery.all<{ folder: Folder; unread: number }>(),
   ]);
 
   const unreadCounts: Record<string, number> = {
@@ -312,6 +333,57 @@ threadRoutes.get("/mailboxes", requireScope("mail:read"), rateLimitMiddleware(1)
     pendingApprovals: Number(approvalsRow?.count ?? 0),
     unreadCounts,
   });
+});
+
+threadRoutes.post("/mailboxes", requireScope("mail:admin"), rateLimitMiddleware(2), async (c) => {
+  let rawBody: unknown;
+  try {
+    rawBody = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid JSON body" }, 400);
+  }
+
+  const parsed = createMailboxSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return c.json(
+      { error: parsed.error.issues[0]?.message ?? "Validation failed" },
+      400,
+    );
+  }
+
+  const address = `${parsed.data.localPart.toLowerCase()}@${c.env.PRIMARY_DOMAIN.toLowerCase()}`;
+  const existing = await c.env.DB.prepare(
+    "SELECT id FROM mailboxes WHERE lower(address) = ? LIMIT 1",
+  )
+    .bind(address)
+    .first<{ id: string }>();
+
+  if (existing) {
+    return c.json({ error: "A mailbox with that address already exists." }, 409);
+  }
+
+  const countRow = await c.env.DB.prepare(
+    "SELECT COUNT(*) AS count FROM mailboxes",
+  ).first<{ count: number }>();
+  const isDefault = Number(countRow?.count ?? 0) === 0 ? 1 : 0;
+
+  const id = crypto.randomUUID();
+  await c.env.DB.prepare(
+    "INSERT INTO mailboxes (id, address, display_name, is_default) VALUES (?, ?, ?, ?)",
+  )
+    .bind(id, address, parsed.data.displayName, isDefault)
+    .run();
+
+  const mailbox = await c.env.DB.prepare("SELECT * FROM mailboxes WHERE id = ?")
+    .bind(id)
+    .first<MailboxRecord>();
+
+  await logAudit(c.env.DB, c.get("auth"), "mailbox.create", id, {
+    address,
+    displayName: parsed.data.displayName,
+  });
+
+  return c.json({ mailbox: mailbox! }, 201);
 });
 
 threadRoutes.get("/threads", requireScope("mail:read"), rateLimitMiddleware(1), async (c) => {

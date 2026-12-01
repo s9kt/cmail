@@ -105,18 +105,21 @@ function renderConsentHtml(params: {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Authorize ${escapeHtml(params.clientName)} — ${escapeHtml(BRAND.name)}</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #0b0d12; color: #e6eaf2; margin: 0; padding: 2rem; display: flex; justify-content: center; }
-    .card { width: 100%; max-width: 520px; background: #141822; border: 1px solid #262c3d; border-radius: 12px; padding: 1.75rem; box-shadow: 0 12px 36px rgba(0,0,0,0.4); }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0d0d0d; color: #f5f5f5; margin: 0; padding: 2rem; display: flex; justify-content: center; }
+    .card { width: 100%; max-width: 520px; background: #171717; border: 1px solid #2a2a2a; border-radius: 12px; padding: 1.75rem; box-shadow: 0 12px 36px rgba(0,0,0,0.45); }
     h1 { margin: 0 0 0.5rem; font-size: 1.25rem; }
-    .meta { color: #9aa4b8; font-size: 0.9rem; margin-bottom: 1.25rem; }
-    .scope-row { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.65rem 0.75rem; border: 1px solid #23293a; border-radius: 8px; margin-bottom: 0.5rem; cursor: pointer; }
-    .scope-row:hover { border-color: #3d4866; }
-    .scope-row small { display: block; color: #9aa4b8; margin-top: 0.2rem; }
-    code { font-size: 0.8rem; color: #7dd3fc; }
+    .meta { color: #a3a3a3; font-size: 0.9rem; margin-bottom: 1.25rem; }
+    .scope-row { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.65rem 0.75rem; border: 1px solid #262626; border-radius: 8px; margin-bottom: 0.5rem; cursor: pointer; }
+    .scope-row:hover { border-color: rgba(243, 128, 32, 0.55); }
+    .scope-row input { accent-color: #f38020; }
+    .scope-row small { display: block; color: #a3a3a3; margin-top: 0.2rem; }
+    code { font-size: 0.8rem; color: #faae40; }
     .actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; }
     button { flex: 1; padding: 0.7rem 1rem; border-radius: 8px; border: 0; font-weight: 600; cursor: pointer; }
-    .approve { background: #3b82f6; color: #fff; }
-    .deny { background: #262c3d; color: #e6eaf2; }
+    .approve { background: #f38020; color: #fff; }
+    .approve:hover { background: #ff8e31; }
+    .deny { background: #262626; color: #f5f5f5; }
+    .deny:hover { background: #333333; }
   </style>
 </head>
 <body>

@@ -35,6 +35,12 @@ export class MailboxDO extends DurableObject<Env> {
   }
 
   webSocketClose(ws: WebSocket, code: number, reason: string): void {
-    ws.close(code, reason);
+    const safeCode =
+      code === 1000 || (code >= 3000 && code <= 4999) ? code : 1000;
+    try {
+      ws.close(safeCode, reason);
+    } catch {
+      // Socket already closed
+    }
   }
 }

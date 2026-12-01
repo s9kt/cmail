@@ -16,6 +16,7 @@ import { ALL_SCOPES, type Scope } from "../../shared/types";
 import { api, type CreateTokenResponse } from "../rpc";
 
 export interface TokenManagerProps {
+  domain: string;
   onOpenMobileSidebar: () => void;
   onNotify: (msg: string) => void;
 }
@@ -52,6 +53,7 @@ const TOKEN_PRESETS: TokenPreset[] = [
 ];
 
 export function TokenManager({
+  domain,
   onOpenMobileSidebar,
   onNotify,
 }: TokenManagerProps) {
@@ -133,21 +135,21 @@ export function TokenManager({
   const auditEntries = auditQuery.data?.entries ?? [];
 
   return (
-    <div className="flex h-full flex-1 flex-col bg-zinc-950 min-w-0">
-      <header className="flex items-center gap-2.5 border-b border-zinc-800/90 px-5 py-3.5">
+    <div className="flex h-full flex-1 flex-col bg-neutral-950 min-w-0">
+      <header className="flex items-center gap-2.5 border-b border-neutral-800/90 px-5 py-3.5">
         <button
           type="button"
           onClick={onOpenMobileSidebar}
-          className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 lg:hidden"
+          className="rounded-md p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200 lg:hidden"
           aria-label="Open menu"
         >
           <Menu className="h-4 w-4" />
         </button>
         <div>
-          <h1 className="text-base font-semibold text-zinc-100">
+          <h1 className="text-base font-semibold text-neutral-100">
             Agents &amp; Tokens
           </h1>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-neutral-500">
             Connect Claude or Cursor via OAuth 2.1 MCP, or issue scoped API tokens.
           </p>
         </div>
@@ -156,19 +158,19 @@ export function TokenManager({
       <div className="flex-1 overflow-y-auto p-5">
         <div className="mx-auto max-w-4xl space-y-6">
           {/* OAuth 2.1 MCP Server URL */}
-          <section className="rounded-xl border border-zinc-800/90 bg-zinc-900/50 p-5 space-y-3">
+          <section className="rounded-xl border border-neutral-800/90 bg-neutral-900/50 p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <Plug className="h-4 w-4 text-indigo-400" />
-              <h2 className="text-sm font-semibold text-zinc-100">
+              <Plug className="h-4 w-4 text-cf-orange" />
+              <h2 className="text-sm font-semibold text-neutral-100">
                 Remote MCP Server (OAuth 2.1)
               </h2>
             </div>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-neutral-400">
               Paste this URL into Claude Desktop, Claude Code, or Cursor to
               connect with per-scope OAuth 2.1 consent.
             </p>
             <div className="flex items-center gap-2">
-              <code className="flex-1 truncate rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 font-mono text-xs text-indigo-300">
+              <code className="flex-1 truncate rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 font-mono text-xs text-cf-orange-light">
                 {mcpUrl}
               </code>
               <button
@@ -179,7 +181,7 @@ export function TokenManager({
                     window.setTimeout(() => setCopiedMcp(false), 2000);
                   })
                 }
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-xs font-medium text-zinc-100 transition hover:bg-zinc-700 cursor-pointer"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-neutral-700 bg-neutral-800 px-3 py-2 text-xs font-medium text-neutral-100 transition hover:bg-neutral-700 cursor-pointer"
               >
                 {copiedMcp ? (
                   <>
@@ -197,10 +199,10 @@ export function TokenManager({
           </section>
 
           {/* Create Scoped Static Token */}
-          <section className="rounded-xl border border-zinc-800/90 bg-zinc-900/50 p-5 space-y-4">
+          <section className="rounded-xl border border-neutral-800/90 bg-neutral-900/50 p-5 space-y-4">
             <div className="flex items-center gap-2">
-              <KeyRound className="h-4 w-4 text-indigo-400" />
-              <h2 className="text-sm font-semibold text-zinc-100">
+              <KeyRound className="h-4 w-4 text-cf-orange" />
+              <h2 className="text-sm font-semibold text-neutral-100">
                 Create Scoped Static Token
               </h2>
             </div>
@@ -218,16 +220,16 @@ export function TokenManager({
                     onClick={() => setSelectedScopes([...preset.scopes])}
                     className={`rounded-xl border p-3 text-left transition cursor-pointer ${
                       isSelected
-                        ? "border-indigo-500/70 bg-indigo-500/10"
-                        : "border-zinc-800 bg-zinc-950/60 hover:border-zinc-700"
+                        ? "border-cf-orange/70 bg-cf-orange/10"
+                        : "border-neutral-800 bg-neutral-950/60 hover:border-neutral-700"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs font-semibold text-zinc-100">
+                      <span className="text-xs font-semibold text-neutral-100">
                         {preset.label}
                       </span>
                     </div>
-                    <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                    <p className="mt-1 text-[11px] leading-relaxed text-neutral-400">
                       {preset.description}
                     </p>
                   </button>
@@ -238,7 +240,7 @@ export function TokenManager({
             <form onSubmit={handleCreateToken} className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs text-zinc-400">
+                  <label className="mb-1 block text-xs text-neutral-400">
                     Token Name
                   </label>
                   <input
@@ -247,25 +249,25 @@ export function TokenManager({
                     value={tokenName}
                     onChange={(e) => setTokenName(e.target.value)}
                     placeholder="e.g. Triage Bot"
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder-zinc-600 outline-none focus:border-indigo-500/70"
+                    className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-xs text-neutral-100 placeholder-neutral-600 outline-none focus:border-cf-orange/70"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs text-zinc-400">
+                  <label className="mb-1 block text-xs text-neutral-400">
                     Allowed From Addresses (optional)
                   </label>
                   <input
                     type="text"
                     value={allowedAddressesInput}
                     onChange={(e) => setAllowedAddressesInput(e.target.value)}
-                    placeholder="support@example.com (blank = all)"
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder-zinc-600 outline-none focus:border-indigo-500/70"
+                    placeholder={`support@${domain} (blank = all)`}
+                    className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-xs text-neutral-100 placeholder-neutral-600 outline-none focus:border-cf-orange/70"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs text-zinc-400">
+                <label className="mb-1.5 block text-xs text-neutral-400">
                   Scopes
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -278,8 +280,8 @@ export function TokenManager({
                         onClick={() => toggleScope(scope)}
                         className={`rounded-md border px-2.5 py-1 font-mono text-[11px] transition cursor-pointer ${
                           checked
-                            ? "border-indigo-500/60 bg-indigo-500/15 text-indigo-200"
-                            : "border-zinc-800 bg-zinc-950 text-zinc-500 hover:text-zinc-300"
+                            ? "border-cf-orange/60 bg-cf-orange/15 text-orange-200"
+                            : "border-neutral-800 bg-neutral-950 text-neutral-500 hover:text-neutral-300"
                         }`}
                       >
                         {scope}
@@ -303,7 +305,7 @@ export function TokenManager({
                     !tokenName.trim() ||
                     selectedScopes.length === 0
                   }
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-indigo-500 disabled:opacity-40 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-cf-orange px-4 py-2 text-xs font-medium text-white transition hover:bg-cf-orange-hover active:bg-cf-orange-dark disabled:opacity-40 cursor-pointer"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   {createMutation.isPending ? "Creating…" : "Create Token"}
@@ -313,16 +315,16 @@ export function TokenManager({
           </section>
 
           {/* Existing Tokens */}
-          <section className="rounded-xl border border-zinc-800/90 bg-zinc-900/50 p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-zinc-100">
+          <section className="rounded-xl border border-neutral-800/90 bg-neutral-900/50 p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-neutral-100">
               API Tokens ({tokens.length})
             </h2>
             {tokensQuery.isLoading ? (
-              <div className="h-24 animate-pulse rounded-lg bg-zinc-900" />
+              <div className="h-24 animate-pulse rounded-lg bg-neutral-900" />
             ) : tokens.length === 0 ? (
-              <p className="text-xs text-zinc-500">No static tokens issued yet.</p>
+              <p className="text-xs text-neutral-500">No static tokens issued yet.</p>
             ) : (
-              <div className="divide-y divide-zinc-800/70 rounded-lg border border-zinc-800/80 bg-zinc-950/60">
+              <div className="divide-y divide-neutral-800/70 rounded-lg border border-neutral-800/80 bg-neutral-950/60">
                 {tokens.map((tok) => {
                   const isRevoked = Boolean(tok.revoked_at);
                   return (
@@ -332,10 +334,10 @@ export function TokenManager({
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-zinc-100">
+                          <span className="text-xs font-semibold text-neutral-100">
                             {tok.name}
                           </span>
-                          <code className="rounded bg-zinc-900 px-1.5 py-0.5 font-mono text-[11px] text-zinc-400">
+                          <code className="rounded bg-neutral-900 px-1.5 py-0.5 font-mono text-[11px] text-neutral-400">
                             {tok.token_prefix}…
                           </code>
                           {isRevoked && (
@@ -348,13 +350,13 @@ export function TokenManager({
                           {tok.scopes.map((s) => (
                             <span
                               key={s}
-                              className="rounded bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400"
+                              className="rounded bg-neutral-900 px-1.5 py-0.5 font-mono text-[10px] text-neutral-400"
                             >
                               {s}
                             </span>
                           ))}
                         </div>
-                        <p className="text-[11px] text-zinc-500">
+                        <p className="text-[11px] text-neutral-500">
                           Created {new Date(tok.created_at).toLocaleDateString()}
                           {tok.last_used_at
                             ? ` · Last used ${new Date(tok.last_used_at).toLocaleString()}`
@@ -380,22 +382,22 @@ export function TokenManager({
           </section>
 
           {/* Recent Agent Audit Log */}
-          <section className="rounded-xl border border-zinc-800/90 bg-zinc-900/50 p-5 space-y-3">
+          <section className="rounded-xl border border-neutral-800/90 bg-neutral-900/50 p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-indigo-400" />
-              <h2 className="text-sm font-semibold text-zinc-100">
+              <Shield className="h-4 w-4 text-cf-orange" />
+              <h2 className="text-sm font-semibold text-neutral-100">
                 Recent Agent Audit Log
               </h2>
             </div>
 
             {auditQuery.isLoading ? (
-              <div className="h-32 animate-pulse rounded-lg bg-zinc-900" />
+              <div className="h-32 animate-pulse rounded-lg bg-neutral-900" />
             ) : auditEntries.length === 0 ? (
-              <p className="text-xs text-zinc-500">No audit events recorded yet.</p>
+              <p className="text-xs text-neutral-500">No audit events recorded yet.</p>
             ) : (
-              <div className="overflow-x-auto rounded-lg border border-zinc-800/80">
+              <div className="overflow-x-auto rounded-lg border border-neutral-800/80">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-zinc-800 bg-zinc-950/90 text-[11px] uppercase tracking-wider text-zinc-500">
+                  <thead className="border-b border-neutral-800 bg-neutral-950/90 text-[11px] uppercase tracking-wider text-neutral-500">
                     <tr>
                       <th className="px-3 py-2 font-medium">Time</th>
                       <th className="px-3 py-2 font-medium">Actor</th>
@@ -404,29 +406,29 @@ export function TokenManager({
                       <th className="px-3 py-2 font-medium">Metadata</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-800/60 bg-zinc-950/40">
+                  <tbody className="divide-y divide-neutral-800/60 bg-neutral-950/40">
                     {auditEntries.map((entry) => (
-                      <tr key={entry.id} className="hover:bg-zinc-900/60">
-                        <td className="whitespace-nowrap px-3 py-2 text-zinc-400 tabular-nums">
+                      <tr key={entry.id} className="hover:bg-neutral-900/60">
+                        <td className="whitespace-nowrap px-3 py-2 text-neutral-400 tabular-nums">
                           {new Date(entry.created_at).toLocaleString()}
                         </td>
                         <td className="whitespace-nowrap px-3 py-2">
-                          <span className="rounded bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                          <span className="rounded bg-neutral-900 px-1.5 py-0.5 font-mono text-[10px] text-neutral-300">
                             {entry.actor_type}
                           </span>
                           {entry.actor_id && (
-                            <span className="ml-1.5 text-zinc-500">
+                            <span className="ml-1.5 text-neutral-500">
                               {entry.actor_id.slice(0, 12)}
                             </span>
                           )}
                         </td>
-                        <td className="whitespace-nowrap px-3 py-2 font-mono text-indigo-300">
+                        <td className="whitespace-nowrap px-3 py-2 font-mono text-cf-orange-light">
                           {entry.action}
                         </td>
-                        <td className="whitespace-nowrap px-3 py-2 font-mono text-zinc-400">
+                        <td className="whitespace-nowrap px-3 py-2 font-mono text-neutral-400">
                           {entry.target_id ? entry.target_id.slice(0, 14) : "—"}
                         </td>
-                        <td className="max-w-xs truncate px-3 py-2 font-mono text-[11px] text-zinc-500">
+                        <td className="max-w-xs truncate px-3 py-2 font-mono text-[11px] text-neutral-500">
                           {entry.metadata_json}
                         </td>
                       </tr>
@@ -442,15 +444,15 @@ export function TokenManager({
       {/* One-time Copy Token Modal */}
       {createdTokenModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-zinc-800 bg-zinc-950 p-5 shadow-2xl space-y-4">
+          <div className="w-full max-w-lg rounded-2xl border border-neutral-800 bg-neutral-950 p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-zinc-100">
+              <h3 className="text-sm font-semibold text-neutral-100">
                 Save your API token
               </h3>
               <button
                 type="button"
                 onClick={() => setCreatedTokenModal(null)}
-                className="rounded-md p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 cursor-pointer"
+                className="rounded-md p-1 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -465,7 +467,7 @@ export function TokenManager({
             </div>
 
             <div className="flex items-center gap-2">
-              <code className="flex-1 overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2.5 font-mono text-xs text-emerald-300">
+              <code className="flex-1 overflow-x-auto rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2.5 font-mono text-xs text-emerald-300">
                 {createdTokenModal.token}
               </code>
               <button
@@ -475,7 +477,7 @@ export function TokenManager({
                     setCopiedRawToken(true);
                   })
                 }
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2.5 text-xs font-medium text-white hover:bg-indigo-500 cursor-pointer"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-cf-orange px-3 py-2.5 text-xs font-medium text-white hover:bg-cf-orange-hover active:bg-cf-orange-dark cursor-pointer"
               >
                 {copiedRawToken ? (
                   <>
@@ -495,7 +497,7 @@ export function TokenManager({
               <button
                 type="button"
                 onClick={() => setCreatedTokenModal(null)}
-                className="rounded-lg border border-zinc-700 px-4 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800 cursor-pointer"
+                className="rounded-lg border border-neutral-700 px-4 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-800 cursor-pointer"
               >
                 Done
               </button>

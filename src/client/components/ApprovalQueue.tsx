@@ -51,7 +51,7 @@ function ApprovalCard({
   };
 
   return (
-    <div className="rounded-xl border border-zinc-800/90 bg-zinc-900/50 p-4 space-y-3.5">
+    <div className="rounded-xl border border-neutral-800/90 bg-neutral-900/50 p-4 space-y-3.5">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -60,7 +60,7 @@ function ApprovalCard({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-zinc-100">
+              <span className="text-sm font-semibold text-neutral-100">
                 {approval.actor_name}
               </span>
               <span
@@ -69,7 +69,7 @@ function ApprovalCard({
                 {approval.status}
               </span>
             </div>
-            <p className="text-[11px] text-zinc-500">
+            <p className="text-[11px] text-neutral-500">
               From {approval.from_address} ·{" "}
               {new Date(approval.created_at).toLocaleString()}
             </p>
@@ -77,7 +77,7 @@ function ApprovalCard({
         </div>
 
         {approval.reviewed_at && (
-          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
+          <span className="inline-flex items-center gap-1 text-[11px] text-neutral-500">
             <Clock className="h-3 w-3" />
             Reviewed {new Date(approval.reviewed_at).toLocaleString()}
           </span>
@@ -86,25 +86,25 @@ function ApprovalCard({
 
       {/* Rationale */}
       {approval.rationale && (
-        <div className="flex items-start gap-2 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-xs text-zinc-300">
-          <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-indigo-400" />
+        <div className="flex items-start gap-2 rounded-lg border border-neutral-800 bg-neutral-950/70 px-3 py-2 text-xs text-neutral-300">
+          <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cf-orange" />
           <div>
-            <span className="font-medium text-zinc-400">Agent rationale: </span>
+            <span className="font-medium text-neutral-400">Agent rationale: </span>
             {approval.rationale}
           </div>
         </div>
       )}
 
       {/* Recipients */}
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-400">
         <div>
-          <span className="text-zinc-500">To: </span>
-          <span className="text-zinc-200">{toList.join(", ") || "—"}</span>
+          <span className="text-neutral-500">To: </span>
+          <span className="text-neutral-200">{toList.join(", ") || "—"}</span>
         </div>
         {ccList.length > 0 && (
           <div>
-            <span className="text-zinc-500">Cc: </span>
-            <span className="text-zinc-200">{ccList.join(", ")}</span>
+            <span className="text-neutral-500">Cc: </span>
+            <span className="text-neutral-200">{ccList.join(", ")}</span>
           </div>
         )}
       </div>
@@ -112,7 +112,7 @@ function ApprovalCard({
       {/* Editable Subject & Body for pending; read-only for resolved */}
       <div className="space-y-2">
         <div>
-          <label className="mb-1 block text-[11px] font-medium text-zinc-500">
+          <label className="mb-1 block text-[11px] font-medium text-neutral-500">
             Subject
           </label>
           {isPending ? (
@@ -120,17 +120,17 @@ function ApprovalCard({
               type="text"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-sm text-zinc-100 outline-none focus:border-indigo-500/70 focus:ring-1 focus:ring-indigo-500/40"
+              className="w-full rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-1.5 text-sm text-neutral-100 outline-none focus:border-cf-orange/70 focus:ring-1 focus:ring-cf-orange/40"
             />
           ) : (
-            <div className="rounded-lg border border-zinc-800/70 bg-zinc-950/50 px-3 py-1.5 text-sm text-zinc-200">
+            <div className="rounded-lg border border-neutral-800/70 bg-neutral-950/50 px-3 py-1.5 text-sm text-neutral-200">
               {approval.subject}
             </div>
           )}
         </div>
 
         <div>
-          <label className="mb-1 block text-[11px] font-medium text-zinc-500">
+          <label className="mb-1 block text-[11px] font-medium text-neutral-500">
             Message Body
           </label>
           {isPending ? (
@@ -138,10 +138,10 @@ function ApprovalCard({
               rows={5}
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              className="w-full resize-y rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm leading-relaxed text-zinc-100 outline-none focus:border-indigo-500/70 focus:ring-1 focus:ring-indigo-500/40"
+              className="w-full resize-y rounded-lg border border-neutral-800 bg-neutral-950 px-3 py-2 text-sm leading-relaxed text-neutral-100 outline-none focus:border-cf-orange/70 focus:ring-1 focus:ring-cf-orange/40"
             />
           ) : (
-            <pre className="whitespace-pre-wrap rounded-lg border border-zinc-800/70 bg-zinc-950/50 px-3 py-2 font-sans text-sm leading-relaxed text-zinc-300">
+            <pre className="whitespace-pre-wrap rounded-lg border border-neutral-800/70 bg-neutral-950/50 px-3 py-2 font-sans text-sm leading-relaxed text-neutral-300">
               {approval.text_body}
             </pre>
           )}
@@ -221,28 +221,28 @@ export function ApprovalQueue({
   const isActing = approveMutation.isPending || rejectMutation.isPending;
 
   return (
-    <div className="flex h-full flex-1 flex-col bg-zinc-950 min-w-0">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/90 px-5 py-3.5">
+    <div className="flex h-full flex-1 flex-col bg-neutral-950 min-w-0">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800/90 px-5 py-3.5">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={onOpenMobileSidebar}
-            className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 lg:hidden"
+            className="rounded-md p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200 lg:hidden"
             aria-label="Open menu"
           >
             <Menu className="h-4 w-4" />
           </button>
           <div>
-            <h1 className="text-base font-semibold text-zinc-100">
+            <h1 className="text-base font-semibold text-neutral-100">
               Approval Queue
             </h1>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-neutral-500">
               Review, edit, and approve outbound emails proposed by AI agents.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center rounded-lg border border-zinc-800 bg-zinc-900 p-0.5 text-xs">
+        <div className="flex items-center rounded-lg border border-neutral-800 bg-neutral-900 p-0.5 text-xs">
           {(["pending", "approved", "rejected", "all"] as FilterTab[]).map(
             (tab) => (
               <button
@@ -251,8 +251,8 @@ export function ApprovalQueue({
                 onClick={() => setFilter(tab)}
                 className={`rounded-md px-2.5 py-1 capitalize transition cursor-pointer ${
                   filter === tab
-                    ? "bg-zinc-800 font-medium text-zinc-100"
-                    : "text-zinc-400 hover:text-zinc-200"
+                    ? "bg-neutral-800 font-medium text-neutral-100"
+                    : "text-neutral-400 hover:text-neutral-200"
                 }`}
               >
                 {tab}
@@ -272,18 +272,18 @@ export function ApprovalQueue({
 
           {approvalsQuery.isLoading ? (
             <div className="space-y-3">
-              <div className="h-44 animate-pulse rounded-xl bg-zinc-900/70" />
-              <div className="h-44 animate-pulse rounded-xl bg-zinc-900/70" />
+              <div className="h-44 animate-pulse rounded-xl bg-neutral-900/70" />
+              <div className="h-44 animate-pulse rounded-xl bg-neutral-900/70" />
             </div>
           ) : approvals.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 py-16 text-center">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-neutral-800 py-16 text-center">
               <Check className="h-8 w-8 text-emerald-500/70" />
-              <p className="mt-3 text-sm font-medium text-zinc-300">
+              <p className="mt-3 text-sm font-medium text-neutral-300">
                 No {filter === "all" ? "" : filter} approval requests
               </p>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-neutral-500">
                 When an agent with{" "}
-                <code className="rounded bg-zinc-900 px-1 py-0.5 text-zinc-300">
+                <code className="rounded bg-neutral-900 px-1 py-0.5 text-neutral-300">
                   mail:send:approval
                 </code>{" "}
                 proposes an email, it will appear here.

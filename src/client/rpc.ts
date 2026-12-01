@@ -123,9 +123,30 @@ export class ApiError extends Error {
   }
 }
 
+export function inferInstanceDomain(): string {
+  if (typeof window === "undefined") return "localhost";
+  const host = window.location.hostname.toLowerCase();
+  if (
+    !host ||
+    host === "localhost" ||
+    /^\d+(\.\d+){3}$/.test(host) ||
+    host.includes(":")
+  ) {
+    return host || "localhost";
+  }
+  const parts = host.split(".");
+  if (
+    parts.length >= 3 &&
+    (parts[0] === "mail" || parts[0] === "cmail" || parts[0] === "www")
+  ) {
+    return parts.slice(1).join(".");
+  }
+  return host;
+}
+
 export function getAuthHeaders(): Record<string, string> {
   if (import.meta.env.DEV) {
-    return { "X-Dev-User": "me@example.com" };
+    return { "X-Dev-User": `me@${inferInstanceDomain()}` };
   }
   return {};
 }
@@ -182,9 +203,18 @@ export async function downloadWithAuth(path: string, filename: string): Promise<
 }
 
 export const api = {
-  getMe: () => apiFetch<{ auth: AuthContext }>("/me"),
+  getMe: () => apiFetch<{ auth: AuthContext; domain: string }>("/me"),
 
-  getMailboxes: () => apiFetch<MailboxesResponse>("/mailboxes"),
+  getMailboxes: (mailboxId?: string) => {
+    const qs = mailboxId ? `?mailboxId=${encodeURIComponent(mailboxId)}` : "";
+    return apiFetch<MailboxesResponse>(`/mailboxes${qs}`);
+  },
+
+  createMailbox: (payload: { localPart: string; displayName?: string }) =>
+    apiFetch<{ mailbox: MailboxRecord }>("/mailboxes", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
 
   listThreads: (params: {
     folder?: Folder;

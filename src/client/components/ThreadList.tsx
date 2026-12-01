@@ -145,23 +145,23 @@ export function ThreadList({
   const allSelected = items.length > 0 && items.every((i) => selectedIds.has(i.id));
 
   return (
-    <section className="flex h-full w-full flex-col border-r border-zinc-800/90 bg-zinc-950/60 md:w-88 lg:w-96 shrink-0">
+    <section className="flex h-full w-full flex-col border-r border-neutral-800/90 bg-neutral-950/60 md:w-88 lg:w-96 shrink-0">
       {/* Header + Search */}
-      <div className="border-b border-zinc-800/80 p-3 space-y-2.5">
+      <div className="border-b border-neutral-800/80 p-3 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={onOpenMobileSidebar}
-              className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 lg:hidden"
+              className="rounded-md p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200 lg:hidden"
               aria-label="Open menu"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <h1 className="truncate text-sm font-semibold capitalize text-zinc-100">
+            <h1 className="truncate text-sm font-semibold capitalize text-neutral-100">
               {searchResults !== null ? `Search: "${searchQuery}"` : title}
             </h1>
-            <span className="text-xs text-zinc-500 tabular-nums">
+            <span className="text-xs text-neutral-500 tabular-nums">
               {items.length}
             </span>
           </div>
@@ -173,7 +173,7 @@ export function ThreadList({
                   ? onClearSelection()
                   : onSelectAll(items.map((i) => i.id))
               }
-              className="text-xs text-zinc-500 hover:text-zinc-300 cursor-pointer"
+              className="text-xs text-neutral-500 hover:text-neutral-300 cursor-pointer"
             >
               {allSelected ? "Clear" : "Select all"}
             </button>
@@ -182,14 +182,14 @@ export function ThreadList({
 
         {/* Search bar */}
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-neutral-500" />
           <input
             ref={searchInputRef}
             type="text"
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
             placeholder="Search mail (FTS5)…"
-            className="w-full rounded-lg border border-zinc-800 bg-zinc-900/90 py-1.5 pl-8 pr-12 text-xs text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-indigo-500/70 focus:ring-1 focus:ring-indigo-500/40"
+            className="w-full rounded-lg border border-neutral-800 bg-neutral-900/90 py-1.5 pl-8 pr-12 text-xs text-neutral-100 placeholder-neutral-500 outline-none transition focus:border-cf-orange/70 focus:ring-1 focus:ring-cf-orange/40"
           />
           {localSearch ? (
             <button
@@ -198,13 +198,13 @@ export function ThreadList({
                 setLocalSearch("");
                 onSearchChange("");
               }}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-zinc-500 hover:text-zinc-300 cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-neutral-500 hover:text-neutral-300 cursor-pointer"
               aria-label="Clear search"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           ) : (
-            <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-zinc-800 bg-zinc-950 px-1.5 py-0.5 text-[10px] font-mono text-zinc-500">
+            <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-neutral-800 bg-neutral-950 px-1.5 py-0.5 text-[10px] font-mono text-neutral-500">
               /
             </kbd>
           )}
@@ -212,15 +212,15 @@ export function ThreadList({
 
         {/* Bulk selection toolbar */}
         {selectedList.length > 0 && (
-          <div className="flex items-center justify-between rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1.5 text-xs">
-            <span className="font-medium text-indigo-200 tabular-nums">
+          <div className="flex items-center justify-between rounded-lg border border-cf-orange/35 bg-cf-orange/10 px-2.5 py-1.5 text-xs">
+            <span className="font-medium text-orange-200 tabular-nums">
               {selectedList.length} selected
             </span>
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => onBulkArchive(selectedList)}
-                className="inline-flex items-center gap-1 rounded px-2 py-1 text-zinc-200 hover:bg-zinc-800 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded px-2 py-1 text-neutral-200 hover:bg-neutral-800 cursor-pointer"
                 title="Archive selected"
               >
                 <Archive className="h-3.5 w-3.5" />
@@ -229,7 +229,7 @@ export function ThreadList({
               <button
                 type="button"
                 onClick={() => onBulkMarkRead(selectedList)}
-                className="inline-flex items-center gap-1 rounded px-2 py-1 text-zinc-200 hover:bg-zinc-800 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded px-2 py-1 text-neutral-200 hover:bg-neutral-800 cursor-pointer"
                 title="Mark selected read"
               >
                 <MailOpen className="h-3.5 w-3.5" />
@@ -250,24 +250,24 @@ export function ThreadList({
       </div>
 
       {/* Thread rows */}
-      <div className="flex-1 overflow-y-auto divide-y divide-zinc-800/60">
+      <div className="flex-1 overflow-y-auto divide-y divide-neutral-800/60">
         {isLoading ? (
           <div className="space-y-2 p-3">
             {Array.from({ length: 6 }).map((_, idx) => (
               <div
                 key={idx}
-                className="h-18 animate-pulse rounded-lg bg-zinc-900/70"
+                className="h-18 animate-pulse rounded-lg bg-neutral-900/70"
               />
             ))}
           </div>
         ) : items.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center px-6 py-12 text-center">
-            <p className="text-sm font-medium text-zinc-400">
+            <p className="text-sm font-medium text-neutral-400">
               {searchResults !== null
                 ? "No matching messages"
                 : "No conversations here"}
             </p>
-            <p className="mt-1 text-xs text-zinc-600">
+            <p className="mt-1 text-xs text-neutral-600">
               {searchResults !== null
                 ? "Try a different keyword or clear the search filter."
                 : "Press c to compose a new message."}
@@ -286,11 +286,11 @@ export function ThreadList({
                 onClick={() => onSelectThread(item.id, idx)}
                 className={`group relative flex cursor-pointer items-start gap-2.5 px-3 py-2.5 transition ${
                   isSelected
-                    ? "bg-zinc-800/80"
-                    : "hover:bg-zinc-900/70"
+                    ? "bg-neutral-800/80"
+                    : "hover:bg-neutral-900/70"
                 } ${
                   isHighlighted
-                    ? "ring-1 ring-inset ring-indigo-500/70"
+                    ? "ring-1 ring-inset ring-cf-orange/70"
                     : ""
                 }`}
               >
@@ -302,18 +302,18 @@ export function ThreadList({
                       e.stopPropagation();
                       onToggleSelect(item.id);
                     }}
-                    className="text-zinc-600 hover:text-zinc-300 cursor-pointer"
+                    className="text-neutral-600 hover:text-neutral-300 cursor-pointer"
                     aria-label={isChecked ? "Deselect thread" : "Select thread"}
                   >
                     {isChecked ? (
-                      <CheckSquare className="h-3.5 w-3.5 text-indigo-400" />
+                      <CheckSquare className="h-3.5 w-3.5 text-cf-orange" />
                     ) : (
                       <Square className="h-3.5 w-3.5 opacity-60 group-hover:opacity-100" />
                     )}
                   </button>
                   {isUnread && (
                     <span
-                      className="h-2 w-2 rounded-full bg-indigo-500"
+                      className="h-2 w-2 rounded-full bg-cf-orange"
                       title="Unread"
                     />
                   )}
@@ -325,26 +325,26 @@ export function ThreadList({
                     <span
                       className={`truncate text-xs ${
                         isUnread
-                          ? "font-semibold text-zinc-100"
-                          : "font-medium text-zinc-300"
+                          ? "font-semibold text-neutral-100"
+                          : "font-medium text-neutral-300"
                       }`}
                     >
                       {item.subject}
                     </span>
                     <div className="flex shrink-0 items-center gap-1.5">
                       {item.messageCount > 1 && (
-                        <span className="rounded bg-zinc-800 px-1 py-0.2 text-[10px] font-medium text-zinc-400 tabular-nums">
+                        <span className="rounded bg-neutral-800 px-1 py-0.2 text-[10px] font-medium text-neutral-400 tabular-nums">
                           {item.messageCount}
                         </span>
                       )}
-                      <span className="text-[11px] text-zinc-500 tabular-nums">
+                      <span className="text-[11px] text-neutral-500 tabular-nums">
                         {formatRelativeTime(item.lastMessageAt)}
                       </span>
                     </div>
                   </div>
 
                   {item.fromAddress && (
-                    <p className="truncate text-[11px] text-zinc-400">
+                    <p className="truncate text-[11px] text-neutral-400">
                       {item.fromAddress}
                     </p>
                   )}
@@ -352,16 +352,16 @@ export function ThreadList({
                   {/* AI summary snippet or FTS match snippet or plain snippet */}
                   {item.matchSnippetHtml ? (
                     <p
-                      className="search-snippet line-clamp-2 text-xs text-zinc-400"
+                      className="search-snippet line-clamp-2 text-xs text-neutral-400"
                       dangerouslySetInnerHTML={{ __html: item.matchSnippetHtml }}
                     />
                   ) : item.aiSummary ? (
-                    <p className="line-clamp-2 text-xs text-zinc-400">
-                      <Sparkles className="mr-1 inline h-3 w-3 text-indigo-400 align-text-top" />
+                    <p className="line-clamp-2 text-xs text-neutral-400">
+                      <Sparkles className="mr-1 inline h-3 w-3 text-cf-orange align-text-top" />
                       {item.aiSummary}
                     </p>
                   ) : (
-                    <p className="line-clamp-2 text-xs text-zinc-500">
+                    <p className="line-clamp-2 text-xs text-neutral-500">
                       {item.snippet || "No preview available"}
                     </p>
                   )}
@@ -372,7 +372,7 @@ export function ThreadList({
                       {item.labels.map((lbl) => (
                         <span
                           key={lbl.id}
-                          className="rounded-full border border-zinc-700/80 bg-zinc-900 px-1.5 py-0.2 text-[10px] text-zinc-300"
+                          className="rounded-full border border-neutral-700/80 bg-neutral-900 px-1.5 py-0.2 text-[10px] text-neutral-300"
                           style={{
                             borderColor: lbl.color
                               ? `${lbl.color}55`
@@ -393,7 +393,7 @@ export function ThreadList({
                     e.stopPropagation();
                     onToggleStar(item.id, item.isStarred);
                   }}
-                  className="shrink-0 pt-0.5 text-zinc-600 transition hover:text-amber-400 cursor-pointer"
+                  className="shrink-0 pt-0.5 text-neutral-600 transition hover:text-amber-400 cursor-pointer"
                   aria-label={item.isStarred ? "Unstar thread" : "Star thread"}
                 >
                   <Star

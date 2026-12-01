@@ -87,6 +87,24 @@ function normalizeSubject(subject: string): string {
   return normalized.replace(/\s+/g, " ").toLowerCase();
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function textToHtml(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed) return "";
+  const paragraphs = trimmed.split(/\r?\n\s*\r?\n/);
+  const body = paragraphs
+    .map((p) => `<p>${escapeHtml(p).replace(/\r?\n/g, "<br />")}</p>`)
+    .join("\n");
+  return `<!doctype html><html><body style="font-family:system-ui,-apple-system,sans-serif;line-height:1.5;color:#111827;">${body}</body></html>`;
+}
+
 function makeSnippet(textBody: string, htmlBody: string): string {
   const source =
     textBody.trim() ||
@@ -299,13 +317,18 @@ export async function dispatchEmail(
     headers["References"] = references.map(sanitizeHeaderValue).join(" ");
   }
 
+  const mailbox = await resolveOrCreateMailbox(env, fromAddress);
+  const effectiveHtmlBody = htmlBody.length > 0 ? htmlBody : textToHtml(textBody);
+
   const emailPayload: EmailMessageBuilderInput = {
-    from: fromAddress,
+    from: mailbox.display_name
+      ? { email: fromAddress, name: mailbox.display_name }
+      : fromAddress,
     to,
     ...(cc.length > 0 ? { cc } : {}),
     subject,
     text: textBody,
-    ...(htmlBody.length > 0 ? { html: htmlBody } : {}),
+    ...(effectiveHtmlBody.length > 0 ? { html: effectiveHtmlBody } : {}),
     ...(Object.keys(headers).length > 0 ? { headers } : {}),
   };
 
@@ -317,12 +340,14 @@ export async function dispatchEmail(
   const rawKey = `blobs/${messageId}/raw.eml`;
 
   const emlContent = buildRawEml({
-    from: fromAddress,
+    from: mailbox.display_name
+      ? `${mailbox.display_name} <${fromAddress}>`
+      : fromAddress,
     to,
     cc,
     subject,
     textBody,
-    htmlBody,
+    htmlBody: effectiveHtmlBody,
     rfcMessageId,
     inReplyTo,
     references,
@@ -336,8 +361,7 @@ export async function dispatchEmail(
     });
   }
 
-  const mailbox = await resolveOrCreateMailbox(env, fromAddress);
-  const snippet = makeSnippet(textBody, htmlBody);
+  const snippet = makeSnippet(textBody, effectiveHtmlBody);
 
   let resolvedThreadId: string | null = null;
   if (params.threadId) {

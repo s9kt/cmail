@@ -12,7 +12,7 @@ import { exportRoutes } from "./export";
 export const apiRoutes = new Hono<{ Bindings: Env; Variables: AppVariables }>()
   .get("/health", (c) => c.json({ ok: true, service: BRAND.name }))
   .use("*", authMiddleware)
-  .get("/me", (c) => c.json({ auth: c.get("auth") }))
+  .get("/me", (c) => c.json({ auth: c.get("auth"), domain: c.env.PRIMARY_DOMAIN }))
   .route("/", threadRoutes)
   .route("/", searchRoutes)
   .route("/", sendRoutes)

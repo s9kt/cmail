@@ -226,7 +226,8 @@ export async function handleInboundEmail(
          SET message_count = message_count + 1,
              unread_count = unread_count + 1,
              snippet = ?,
-             last_message_at = ?
+             last_message_at = ?,
+             folder = CASE WHEN folder IN ('sent', 'archive') THEN 'inbox' ELSE folder END
          WHERE id = ?`,
       ).bind(snippet, receivedAt, threadId),
     );

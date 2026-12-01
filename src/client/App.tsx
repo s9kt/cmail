@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   api,
+  inferInstanceDomain,
   useRealtimeSync,
   type DraftPayload,
   type Folder,
@@ -15,6 +16,7 @@ import { Sidebar, type NavSection } from "./components/Sidebar";
 import { ThreadList } from "./components/ThreadList";
 import { ThreadView } from "./components/ThreadView";
 import { ComposeModal } from "./components/ComposeModal";
+import { CreateMailboxModal } from "./components/CreateMailboxModal";
 import { ApprovalQueue } from "./components/ApprovalQueue";
 import { TokenManager } from "./components/TokenManager";
 
@@ -37,7 +39,15 @@ export function App() {
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
   const [highlightedIndex, setHighlightedIndex] = useState<number>(0);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [selectedMailboxId, setSelectedMailboxId] = useState<string | null>(() => {
+    try {
+      return window.localStorage.getItem("cmail.activeMailboxId");
+    } catch {
+      return null;
+    }
+  });
   const [composeOpen, setComposeOpen] = useState(false);
+  const [createMailboxOpen, setCreateMailboxOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -71,27 +81,58 @@ export function App() {
   });
 
   const mailboxesQuery = useQuery({
-    queryKey: ["mailboxes"],
-    queryFn: () => api.getMailboxes(),
+    queryKey: ["mailboxes", selectedMailboxId],
+    queryFn: () => api.getMailboxes(selectedMailboxId ?? undefined),
   });
 
   const mailboxes = mailboxesQuery.data?.mailboxes ?? [];
-  const primaryMailbox = mailboxes[0];
+  const activeMailbox =
+    mailboxes.find((mb) => mb.id === selectedMailboxId) ?? mailboxes[0];
+
+  useEffect(() => {
+    if (
+      selectedMailboxId &&
+      mailboxes.length > 0 &&
+      !mailboxes.some((mb) => mb.id === selectedMailboxId)
+    ) {
+      setSelectedMailboxId(mailboxes[0]?.id ?? null);
+    }
+  }, [selectedMailboxId, mailboxes]);
+
+  const handleSelectMailbox = useCallback((mailboxId: string) => {
+    setSelectedMailboxId(mailboxId);
+    setSelectedThreadId(null);
+    setSelectedIds(new Set());
+    setHighlightedIndex(0);
+    try {
+      window.localStorage.setItem("cmail.activeMailboxId", mailboxId);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const instanceDomain =
+    meQuery.data?.domain ||
+    (activeMailbox?.address.includes("@")
+      ? activeMailbox.address.split("@")[1]
+      : undefined) ||
+    inferInstanceDomain();
   const userEmail =
     meQuery.data?.auth.kind === "human"
       ? meQuery.data.auth.email
-      : primaryMailbox?.address ?? "me@example.com";
-  const defaultFrom = primaryMailbox?.address ?? userEmail;
+      : activeMailbox?.address ?? `me@${instanceDomain}`;
+  const defaultFrom = activeMailbox?.address ?? userEmail;
 
   const trimmedSearch = searchQuery.trim();
   const isSearching = trimmedSearch.length > 0;
 
   const threadsQuery = useQuery({
-    queryKey: ["threads", activeFolder, activeLabel],
+    queryKey: ["threads", activeMailbox?.id ?? "all", activeFolder, activeLabel],
     queryFn: () =>
       api.listThreads({
         folder: activeLabel ? undefined : activeFolder,
         label: activeLabel ?? undefined,
+        mailboxId: activeMailbox?.id,
         limit: 50,
       }),
     enabled: section === "mail" && !isSearching,
@@ -121,7 +162,7 @@ export function App() {
     [notify],
   );
 
-  const realtimeStatus = useRealtimeSync(primaryMailbox?.id, handleRealtimeEvent);
+  const realtimeStatus = useRealtimeSync(activeMailbox?.id, handleRealtimeEvent);
 
   // Derived lists & labels
   const threads = threadsQuery.data?.threads ?? [];
@@ -209,6 +250,17 @@ export function App() {
       void queryClient.invalidateQueries({ queryKey: ["threads"] });
       void queryClient.invalidateQueries({ queryKey: ["thread", res.threadId] });
       notify("Draft saved.");
+    },
+  });
+
+  const createMailboxMutation = useMutation({
+    mutationFn: (payload: { localPart: string; displayName?: string }) =>
+      api.createMailbox(payload),
+    onSuccess: (res) => {
+      handleSelectMailbox(res.mailbox.id);
+      void queryClient.invalidateQueries({ queryKey: ["mailboxes"] });
+      void queryClient.invalidateQueries({ queryKey: ["threads"] });
+      notify(`Created mailbox ${res.mailbox.address}.`);
     },
   });
 
@@ -316,7 +368,7 @@ export function App() {
 
   // Keyboard shortcuts
   useShortcuts({
-    enabled: !composeOpen,
+    enabled: !composeOpen && !createMailboxOpen,
     onNextThread: () => {
       if (section !== "mail" || visibleThreadIds.length === 0) return;
       setHighlightedIndex((prev) =>
@@ -366,7 +418,9 @@ export function App() {
       setSection("approvals");
     },
     onEscape: () => {
-      if (composeOpen) {
+      if (createMailboxOpen) {
+        setCreateMailboxOpen(false);
+      } else if (composeOpen) {
         setComposeOpen(false);
       } else if (selectedIds.size > 0) {
         setSelectedIds(new Set());
@@ -385,7 +439,7 @@ export function App() {
   const pendingApprovals = mailboxesQuery.data?.pendingApprovals ?? 0;
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-zinc-950 text-zinc-100">
+    <div className="flex h-screen w-screen overflow-hidden bg-neutral-950 text-neutral-100">
       <Sidebar
         section={section}
         activeFolder={activeFolder}
@@ -394,9 +448,13 @@ export function App() {
         pendingApprovals={pendingApprovals}
         labels={allLabels}
         realtimeStatus={realtimeStatus}
+        mailboxes={mailboxes}
+        activeMailbox={activeMailbox}
         userEmail={userEmail}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
+        onSelectMailbox={handleSelectMailbox}
+        onOpenCreateMailbox={() => setCreateMailboxOpen(true)}
         onSelectFolder={(folder) => {
           setSection("mail");
           setActiveFolder(folder);
@@ -544,6 +602,7 @@ export function App() {
 
       {section === "tokens" && (
         <TokenManager
+          domain={instanceDomain}
           onOpenMobileSidebar={() => setMobileSidebarOpen(true)}
           onNotify={notify}
         />
@@ -551,8 +610,9 @@ export function App() {
 
       <ComposeModal
         open={composeOpen}
-        mailboxes={mailboxes}
-        defaultFrom={defaultFrom}
+        fromAddress={defaultFrom}
+        fromDisplayName={activeMailbox?.display_name || undefined}
+        domain={instanceDomain}
         isSending={sendMutation.isPending}
         isSavingDraft={draftMutation.isPending}
         onClose={() => setComposeOpen(false)}
@@ -564,9 +624,19 @@ export function App() {
         }}
       />
 
+      <CreateMailboxModal
+        open={createMailboxOpen}
+        domain={instanceDomain}
+        isCreating={createMailboxMutation.isPending}
+        onClose={() => setCreateMailboxOpen(false)}
+        onCreate={async (payload) => {
+          await createMailboxMutation.mutateAsync(payload);
+        }}
+      />
+
       {/* Toast notification */}
       {toast && (
-        <div className="fixed bottom-4 right-4 z-50 rounded-lg border border-zinc-700/80 bg-zinc-900/95 px-3.5 py-2 text-xs font-medium text-zinc-100 shadow-lg backdrop-blur-sm">
+        <div className="fixed bottom-4 right-4 z-50 rounded-lg border border-cf-orange/40 bg-neutral-900/95 px-3.5 py-2 text-xs font-medium text-neutral-100 shadow-lg backdrop-blur-sm">
           {toast}
         </div>
       )}

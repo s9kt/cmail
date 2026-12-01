@@ -141,5 +141,39 @@ describe("inbound email pipeline & threading", () => {
       .bind(first.threadId)
       .first<{ message_count: number; unread_count: number }>();
     expect(thread).toEqual({ message_count: 2, unread_count: 2 });
+
+    // Move thread to 'sent' (simulating an outbound-originated thread) and verify
+    // an inbound reply moves it back to 'inbox'.
+    await typedEnv.DB.prepare("UPDATE threads SET folder = 'sent' WHERE id = ?")
+      .bind(first.threadId)
+      .run();
+
+    const thirdReplyMime = [
+      "From: Alice <alice@sender.org>",
+      "To: pranav@example.com",
+      "Subject: Re: [cmail] Welcome aboard",
+      "Message-ID: <msg-third@sender.org>",
+      "In-Reply-To: <msg-second@sender.org>",
+      "Content-Type: text/plain; charset=utf-8",
+      "",
+      "Got your reply, thanks!",
+    ].join("\r\n");
+
+    const third = await handleInboundEmail(
+      makeRawEmailMessage("alice@sender.org", "pranav@example.com", thirdReplyMime),
+      testEnv,
+    );
+    expect(third.threadId).toBe(first.threadId);
+
+    const movedThread = await typedEnv.DB.prepare(
+      "SELECT folder, message_count, unread_count FROM threads WHERE id = ?",
+    )
+      .bind(first.threadId)
+      .first<{ folder: string; message_count: number; unread_count: number }>();
+    expect(movedThread).toEqual({
+      folder: "inbox",
+      message_count: 3,
+      unread_count: 3,
+    });
   });
 });
