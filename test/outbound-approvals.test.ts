@@ -148,7 +148,7 @@ describe("outbound email & approval queue", () => {
     expect(ftsRow?.thread_id).toBe(body.threadId);
 
     // Verify R2 archival
-    const r2Object = await baseEnv.MAIL_BUCKET.get(
+    const r2Object = await baseEnv.MAIL_BUCKET!.get(
       `blobs/${body.messageId}/raw.eml`,
     );
     expect(r2Object).not.toBeNull();

@@ -385,6 +385,10 @@ threadRoutes.get(
       return c.json({ error: "Attachment not found" }, 404);
     }
 
+    if (!c.env.MAIL_BUCKET) {
+      return c.json({ error: "R2 attachment storage is not enabled on this deployment" }, 501);
+    }
+
     const obj = await c.env.MAIL_BUCKET.get(attachment.r2_key);
     if (!obj) {
       return c.json({ error: "Attachment blob not found" }, 404);

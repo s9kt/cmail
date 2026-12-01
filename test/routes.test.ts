@@ -175,12 +175,12 @@ async function seedFixture() {
     ),
   ]);
 
-  await typedEnv.MAIL_BUCKET.put("attachments/att-1/invoice-42.pdf", "%PDF-1.4\n42");
-  await typedEnv.MAIL_BUCKET.put(
+  await typedEnv.MAIL_BUCKET!.put("attachments/att-1/invoice-42.pdf", "%PDF-1.4\n42");
+  await typedEnv.MAIL_BUCKET!.put(
     "blobs/msg-1/raw.eml",
     "From: billing@cloudflare.com\nTo: founder@example.com\nSubject: Cloudflare Invoice #42\n\nRaw R2 invoice body.\nFrom inside body line.",
   );
-  await typedEnv.MAIL_BUCKET.put(
+  await typedEnv.MAIL_BUCKET!.put(
     "blobs/msg-3/raw.eml",
     "From: alex@design.io\nTo: founder@example.com\nSubject: Archived Design Notes\n\nDesign notes body.",
   );

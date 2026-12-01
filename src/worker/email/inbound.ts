@@ -1,5 +1,6 @@
 import PostalMime, { type Address, type Attachment } from "postal-mime";
 import type { Env } from "../env";
+import { processQueueJob } from "../queue/consumer";
 import {
   normalizeSubject,
   parsePlusAddress,
@@ -133,17 +134,19 @@ async function resolveMailbox(
 export async function handleInboundEmail(
   message: ForwardableEmailMessage,
   env: Env,
-  _ctx?: ExecutionContext,
+  ctx?: ExecutionContext,
 ): Promise<InboundEmailResult> {
   const messageId = crypto.randomUUID();
   const r2RawKey = `blobs/${messageId}/raw.eml`;
 
-  // Durability first: read raw bytes and archive to R2 before MIME parsing.
+  // Durability first: read raw bytes and archive to R2 before MIME parsing (if R2 bound).
   const rawBuffer = await new Response(message.raw).arrayBuffer();
   const rawBytes = new Uint8Array(rawBuffer);
-  await env.MAIL_BUCKET.put(r2RawKey, rawBytes, {
-    httpMetadata: { contentType: "message/rfc822" },
-  });
+  if (env.MAIL_BUCKET) {
+    await env.MAIL_BUCKET.put(r2RawKey, rawBytes, {
+      httpMetadata: { contentType: "message/rfc822" },
+    });
+  }
 
   // Parse MIME payload.
   const parsed = await PostalMime.parse(rawBytes);
@@ -152,7 +155,7 @@ export async function handleInboundEmail(
   const { baseAddress, tag } = parsePlusAddress(message.to);
   const mailboxId = await resolveMailbox(env.DB, baseAddress, env.PRIMARY_DOMAIN);
 
-  // Upload attachments to R2.
+  // Upload attachments to R2 (if R2 bound).
   const storedAttachments: StoredAttachment[] = [];
   const attachments = parsed.attachments ?? [];
   for (let idx = 0; idx < attachments.length; idx++) {
@@ -162,9 +165,11 @@ export async function handleInboundEmail(
     const bytes = attachmentToBytes(att.content);
     const contentType = att.mimeType || "application/octet-stream";
 
-    await env.MAIL_BUCKET.put(r2Key, bytes, {
-      httpMetadata: { contentType },
-    });
+    if (env.MAIL_BUCKET) {
+      await env.MAIL_BUCKET.put(r2Key, bytes, {
+        httpMetadata: { contentType },
+      });
+    }
 
     storedAttachments.push({
       id: crypto.randomUUID(),
@@ -324,14 +329,21 @@ export async function handleInboundEmail(
     }
   }
 
-  // Enqueue enrichment job if queue binding is present.
+  // Enqueue enrichment job if queue binding is present, else run inline via waitUntil.
+  const enrichJob = {
+    type: "enrich_message" as const,
+    messageId,
+    threadId,
+    mailboxId,
+  };
   if (env.JOBS_QUEUE) {
-    await env.JOBS_QUEUE.send({
-      type: "enrich_message",
-      messageId,
-      threadId,
-      mailboxId,
-    });
+    await env.JOBS_QUEUE.send(enrichJob);
+  } else if (ctx) {
+    ctx.waitUntil(
+      processQueueJob(enrichJob, env).catch((err) => {
+        console.warn("Inline AI enrichment failed:", err);
+      }),
+    );
   }
 
   // Best-effort realtime notification via MailboxDO.

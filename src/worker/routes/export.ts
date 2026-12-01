@@ -103,7 +103,7 @@ exportRoutes.get("/export/mbox", requireScope("mail:admin"), async (c) => {
       try {
         for (const msg of messages) {
           let raw: string | null = null;
-          if (msg.r2_raw_key) {
+          if (bucket && msg.r2_raw_key) {
             const obj = await bucket.get(msg.r2_raw_key);
             if (obj) {
               raw = await obj.text();

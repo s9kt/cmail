@@ -330,9 +330,11 @@ export async function dispatchEmail(
   });
   const rawBytes = new TextEncoder().encode(emlContent);
 
-  await env.MAIL_BUCKET.put(rawKey, rawBytes, {
-    httpMetadata: { contentType: "message/rfc822" },
-  });
+  if (env.MAIL_BUCKET) {
+    await env.MAIL_BUCKET.put(rawKey, rawBytes, {
+      httpMetadata: { contentType: "message/rfc822" },
+    });
+  }
 
   const mailbox = await resolveOrCreateMailbox(env, fromAddress);
   const snippet = makeSnippet(textBody, htmlBody);

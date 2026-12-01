@@ -12,6 +12,8 @@ export default defineConfig(async () => {
         remoteBindings: false,
         wrangler: { configPath: "./wrangler.jsonc" },
         miniflare: {
+          r2Buckets: ["MAIL_BUCKET"],
+          queueProducers: { JOBS_QUEUE: "cmail-jobs" },
           bindings: {
             TEST_MIGRATIONS: migrations,
             DEV_AUTH_BYPASS: "true",

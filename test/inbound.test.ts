@@ -77,7 +77,7 @@ describe("inbound email pipeline & threading", () => {
     );
 
     // Raw MIME persisted to R2
-    const rawObj = await typedEnv.MAIL_BUCKET.get(`blobs/${first.messageId}/raw.eml`);
+    const rawObj = await typedEnv.MAIL_BUCKET!.get(`blobs/${first.messageId}/raw.eml`);
     expect(rawObj).not.toBeNull();
     expect(await rawObj!.text()).toContain("Welcome aboard");
 
@@ -88,7 +88,7 @@ describe("inbound email pipeline & threading", () => {
       .bind(first.messageId)
       .first<{ filename: string; r2_key: string }>();
     expect(attRow?.filename).toBe("note.txt");
-    const attObj = await typedEnv.MAIL_BUCKET.get(attRow!.r2_key);
+    const attObj = await typedEnv.MAIL_BUCKET!.get(attRow!.r2_key);
     expect(await attObj!.text()).toContain("Release v1.0 notes");
 
     // FTS5 indexed

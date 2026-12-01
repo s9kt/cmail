@@ -42,9 +42,9 @@ export interface RateLimitBinding {
 export interface Env {
   ASSETS: Fetcher;
   DB: D1Database;
-  MAIL_BUCKET: R2Bucket;
+  MAIL_BUCKET?: R2Bucket;
   OAUTH_KV: KVNamespace;
-  JOBS_QUEUE: Queue<QueueJobMessage>;
+  JOBS_QUEUE?: Queue<QueueJobMessage>;
   MAILBOX_DO: DurableObjectNamespace<MailboxDO>;
   AI: Ai;
   EMAIL: SendEmailBinding;
